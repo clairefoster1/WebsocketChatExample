@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Chat</title></head>
+<body>
+  <h1>WebSocket Chat</h1>
+  <ul id="log"></ul>
+  <form id="form"><input id="msg" placeholder="say hi" autofocus /><button>Send</button></form>
+  <script type="module">
+    const log = document.getElementById('log');
+    const form = document.getElementById('form');
+    const input = document.getElementById('msg');
+    const ws = new WebSocket('ws://localhost:8787');
+    ws.onmessage = (e)=>{ const li=document.createElement('li'); li.textContent=e.data; log.appendChild(li); };
+    form.onsubmit = (e)=>{ e.preventDefault(); ws.send(input.value); input.value=''; };
+  </script>
+</body>
+</html>
