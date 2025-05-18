@@ -3,14 +3,19 @@
 <head><meta charset="utf-8"><title>Chat</title></head>
 <body>
   <h1>WebSocket Chat</h1>
-  <ul id="log"></ul>
+  <ul id="log" style="list-style: none; padding: 0;"></ul>
   <form id="form"><input id="msg" placeholder="say hi" autofocus /><button>Send</button></form>
   <script type="module">
     const log = document.getElementById('log');
     const form = document.getElementById('form');
     const input = document.getElementById('msg');
     const ws = new WebSocket('ws://localhost:8787');
-    ws.onmessage = (e)=>{ const li=document.createElement('li'); li.textContent=e.data; log.appendChild(li); };
+    ws.onmessage = (e)=>{ 
+      const data = (()=>{ try { return JSON.parse(e.data) } catch { return { type:'raw', text:e.data } }})();
+      const li=document.createElement('li'); 
+      li.textContent = data.type === 'msg' ? data.text : `[${data.type}]`;
+      log.appendChild(li); 
+    };
     form.onsubmit = (e)=>{ e.preventDefault(); ws.send(input.value); input.value=''; };
   </script>
 </body>
