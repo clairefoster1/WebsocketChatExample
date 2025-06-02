@@ -9,6 +9,8 @@ const room = new Room();
 
 wss.on('connection', (ws) => {
   ws.send(JSON.stringify({ type: 'hello', at: Date.now() }));
+  // send last few messages on join
+  room.history.forEach((m)=> ws.send(JSON.stringify({ type:'msg', text:m.text, at:m.at })));
   ws.on('message', (data) => {
     const text = data.toString();
     const saved = room.push(text);
